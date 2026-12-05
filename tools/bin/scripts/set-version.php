@@ -266,14 +266,14 @@ function syncPackagesBranch($newVersion) {
   }
 
   // Check if packages has uncommitted changes
-  $status = trim(`(cd $packagesDir && git status --porcelain)`);
+  $status = trim(`(cd $packagesDir && git status --porcelain)` ?? '');
   if (!empty($status)) {
     echo "Warning: '$packagesDir' repository has uncommitted changes. Skipping branch checkout.\n";
     return;
   }
 
   // Determine current core branch
-  $coreBranch = trim(`git branch --show-current 2>/dev/null`);
+  $coreBranch = trim(`git branch --show-current 2>/dev/null` ?? '');
 
   // Determine candidate branches based on $newVersion
   $versionBranch = NULL;
@@ -285,13 +285,13 @@ function syncPackagesBranch($newVersion) {
 
   foreach ($candidates as $candidate) {
     // Check if branch exists locally or on remote
-    $hasLocal = (bool) trim(`(cd $packagesDir && git show-ref --verify --quiet refs/heads/$candidate && echo 1)`);
-    $hasRemote = (bool) trim(`(cd $packagesDir && git show-ref --verify --quiet refs/remotes/origin/$candidate && echo 1)`);
+    $hasLocal = (bool) trim(`(cd $packagesDir && git show-ref --verify --quiet refs/heads/$candidate && echo 1)` ?? '');
+    $hasRemote = (bool) trim(`(cd $packagesDir && git show-ref --verify --quiet refs/remotes/origin/$candidate && echo 1)` ?? '');
 
     if (!$hasLocal && !$hasRemote) {
       // Try fetching candidate from origin
       `(cd $packagesDir && git fetch origin $candidate 2>/dev/null)`;
-      $hasRemote = (bool) trim(`(cd $packagesDir && git show-ref --verify --quiet refs/remotes/origin/$candidate && echo 1)`);
+      $hasRemote = (bool) trim(`(cd $packagesDir && git show-ref --verify --quiet refs/remotes/origin/$candidate && echo 1)` ?? '');
     }
 
     if ($hasLocal || $hasRemote) {
